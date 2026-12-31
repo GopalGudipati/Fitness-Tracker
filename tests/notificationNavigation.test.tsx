@@ -155,7 +155,7 @@ describe("profile notification summary", () => {
 
     // The settings screen replaces the profile entirely rather than stacking on it.
     await waitFor(() => expect(screen.getByText("Device status")).toBeTruthy());
-    expect(screen.queryByText("Reminder notifications")).toBeNull();
+    expect(screen.queryByRole("button", { name: /notification settings/i })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /back to profile/i }));
 
