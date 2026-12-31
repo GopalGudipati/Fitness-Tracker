@@ -599,7 +599,7 @@ public class OwnedResourceService {
      * Recomputes a reminder's next occurrence after a scheduling-relevant edit.
      *
      * <p>Server-side so the stored schedule can never drift from the stored fields, whichever
-     * client made the edit - including a bare enabled toggle, which previously left a stale (or
+     * client made the edit — including a bare enabled toggle, which previously left a stale (or
      * never-stamped) occurrence behind. An edit that touches no scheduling input leaves the
      * stored occurrence alone. The recomputation reads the row back after the update, so fields
      * the patch did not mention contribute their stored values.
@@ -928,4 +928,3 @@ public class OwnedResourceService {
         }
     }
 }
-
