@@ -143,7 +143,8 @@ public class OwnedResourceService {
      * detail endpoints cannot drift apart from the app-data read.
      */
     private static final Map<String, List<String>> LIST_COLUMNS = Map.of(
-            "exercises", List.of("secondary_muscles"));
+            "exercises", List.of("secondary_muscles", "aliases", "primary_muscles",
+                    "movement_patterns", "equipment_items"));
 
     /**
      * The goal statuses the product actually uses.
@@ -293,7 +294,11 @@ public class OwnedResourceService {
         if (columns == null) return row;
         Map<String, Object> copy = new LinkedHashMap<>(row);
         for (String column : columns) {
-            if (copy.containsKey(column)) copy.put(column, AppDataService.splitCsv(copy.get(column)));
+            if (copy.containsKey(column)) {
+                copy.put(column, "secondary_muscles".equals(column)
+                        ? AppDataService.splitCsv(copy.get(column))
+                        : AppDataService.splitLines(copy.get(column)));
+            }
         }
         return copy;
     }
@@ -594,7 +599,7 @@ public class OwnedResourceService {
      * Recomputes a reminder's next occurrence after a scheduling-relevant edit.
      *
      * <p>Server-side so the stored schedule can never drift from the stored fields, whichever
-     * client made the edit — including a bare enabled toggle, which previously left a stale (or
+     * client made the edit - including a bare enabled toggle, which previously left a stale (or
      * never-stamped) occurrence behind. An edit that touches no scheduling input leaves the
      * stored occurrence alone. The recomputation reads the row back after the update, so fields
      * the patch did not mention contribute their stored values.
@@ -923,3 +928,4 @@ public class OwnedResourceService {
         }
     }
 }
+
