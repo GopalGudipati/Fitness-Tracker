@@ -191,7 +191,7 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
         grouped.map(([muscle, list]) => (
           <div key={muscle}>
             <h3 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-secondary)", margin: "0 0 12px" }}>
-              {muscle} <span style={{ color: "var(--text-faintest)", fontWeight: 600 }}>� {list.length}</span>
+              {muscle} <span style={{ color: "var(--text-faintest)", fontWeight: 600 }}>· {list.length}</span>
             </h3>
             <div className="grid-3">
               {list.map((e) => (
@@ -346,7 +346,7 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
                 {records?.filter((r) => r.exercise === selected.name).map((pr) => (
                   <p key={pr.id} style={{ fontSize: 13, color: "var(--text-secondary)", margin: "8px 0 0", lineHeight: 1.6 }}>
                     {t("library.personalRecord")} <strong style={{ color: "var(--text-primary)" }}>{pr.record_value} {pr.unit}</strong>
-                    {pr.achieved_date ? ` � ${formatDate(pr.achieved_date)}` : ""}
+                    {pr.achieved_date ? ` · ${formatDate(pr.achieved_date)}` : ""}
                   </p>
                 ))}
               </div>
@@ -435,6 +435,5 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
 }
 
 export default ExerciseLibraryView;
-
 
 
