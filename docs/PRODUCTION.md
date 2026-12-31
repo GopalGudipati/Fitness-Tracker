@@ -18,7 +18,7 @@ deployment, incident response and rollback.
 | `RATE_LIMIT_REDIS_ENABLED` | recommended | Set true to use Redis for rate limits across instances. |
 | `OPENAI_API_KEY` | optional | Enables the AI features (with `AI_PROVIDER=openai`, the default). Absent means a clear "not configured" response and the Coach falls back locally. |
 | `GEMINI_API_KEY` + `AI_PROVIDER=gemini` | optional | Alternative AI provider. See `.env.example` for model/fallback settings. |
-| `TOKEN_ENCRYPTION_SECRET` | recommended | Encrypts stored Fitbit OAuth tokens. Falls back to `JWT_SECRET` when unset — set it so JWT rotation does not orphan provider tokens. |
+| `TOKEN_ENCRYPTION_SECRET` | recommended | Encrypts stored Fitbit OAuth tokens. Falls back to `JWT_SECRET` when unset - set it so JWT rotation does not orphan provider tokens. |
 | `MAIL_ENABLED` + `MAIL_HOST`/`MAIL_PORT`/`MAIL_USERNAME`/`MAIL_PASSWORD`/`MAIL_FROM` | required for account mail | Delivers password-reset and email-verification links (`FRONTEND_BASE_URL` must be the public app origin). Disabled in production logs a startup warning. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional | Enables Continue-with-Google. Register redirect URI `<FRONTEND_BASE_URL>/auth/callback`. |
 | `FITBIT_CLIENT_ID` / `FITBIT_CLIENT_SECRET` | optional | Enables Fitbit connect/sync. Register redirect URI `<FRONTEND_BASE_URL>/health/fitbit/callback`. |
@@ -119,21 +119,22 @@ each instance keeps its own counters.
 tokens, then the user row, which cascades to every owned table. It cannot be aimed at another
 account, and repeating it is a safe no-op.
 
-Data export is deliberately **not** an inline endpoint. A full export is unbounded, so a
-synchronous response would be a denial-of-service risk. Export is an operational procedure: dump
-the user's rows with a filtered query and deliver the archive out of band. `GET /api/v1/me/export`
-returns `501` to make that boundary explicit rather than silently returning partial data.
+Account export is available to the authenticated user through `GET /api/v1/me/export` as JSON.
+`GET /api/v1/me/export/metrics.csv` provides a CSV of daily metrics. The JSON export scopes rows
+to the caller and excludes credentials and push subscription secrets. These endpoints currently
+build the response synchronously; if account sizes grow enough to make exports large, move the JSON
+export to a bounded or asynchronous download flow before relying on it for high-volume accounts.
 
 ## Troubleshooting
 
-- **Startup fails immediately** — a production secret is missing or still the development value;
+- **Startup fails immediately** - a production secret is missing or still the development value;
   the message names the variable and never prints its value.
-- **429s in normal use** — check which bucket is exhausted; `X-RateLimit-Remaining` reports the
+- **429s in normal use** - check which bucket is exhausted; `X-RateLimit-Remaining` reports the
   remaining budget.
-- **Intermittent 429s across users** — Redis rate limiting is off, so limits are per instance.
-- **Readiness failing but the app works** — a dependency is down. Liveness staying `UP` confirms
+- **Intermittent 429s across users** - Redis rate limiting is off, so limits are per instance.
+- **Readiness failing but the app works** - a dependency is down. Liveness staying `UP` confirms
   the process itself is fine and should not be restarted.
-- **Uploads rejected** — the limit is 8 MB per file and 9 MB per request.
+- **Uploads rejected** - the limit is 8 MB per file and 9 MB per request.
 
 ## Incident response
 
@@ -164,7 +165,7 @@ only when it tolerates the newer schema.
   `FCM_SERVICE_ACCOUNT_JSON` are set.
 - Device health integrations are implemented for Health Connect ingest, the in-shell
   Health Connect/HealthKit bridges, the companion apps, and Fitbit OAuth (all
-  credential-gated). Garmin remains partner-blocked (see `product-decisions.md` §6).
+  credential-gated). Garmin remains partner-blocked (see `product-decisions.md` 6).
 - Access tokens are stateless and short-lived (15m) with refresh rotation and replay
   detection; global sign-out is available since V41 (`token_version`): "sign out of all
   devices" revokes every session immediately.
@@ -188,5 +189,6 @@ One related rule is worth knowing when adding a bean yourself: a default that is
 another bean not being present must be declared inside a `@Configuration` class. On an ordinary
 `@Component` the evaluation order is undefined, which previously left the application with no
 provider to inject and unable to start.
+
 
 
