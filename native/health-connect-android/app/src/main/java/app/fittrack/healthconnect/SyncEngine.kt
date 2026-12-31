@@ -9,8 +9,8 @@ import java.time.ZoneId
  * The sync itself, shared by the manual button and the WorkManager periodic worker:
  * ensure an access token (refreshing from the stored refresh token, and once more on a
  * 401), prefer the Health Connect changes API when a token is stored, otherwise fall
- * back to the 30-day window read, upload in ≤450-record batches (deletions ride the
- * first batch), and persist the next changes token only after every batch succeeded —
+ * back to the 30-day window read, upload in �450-record batches (deletions ride the
+ * first batch), and persist the next changes token only after every batch succeeded -
  * so a half-finished sync replays the same changes next time instead of skipping them.
  */
 object SyncEngine {
@@ -54,24 +54,37 @@ object SyncEngine {
         }
         return try {
             val storedToken = prefs.getString("changes_token", null)
-            val (records, deleted, nextToken, viaChanges) = try {
+            val (records, deleted, nextToken, viaChanges, includesBackfill) = try {
                 if (storedToken == null) {
                     // First sync: mint the changes token BEFORE the backfill read so
                     // records landing during the read arrive via the next delta call.
-                    // (readChanges(null) would mint and immediately read — always empty.)
+                    // (readChanges(null) would mint and immediately read - always empty.)
                     val freshToken = client.getChangesToken(
                         androidx.health.connect.client.request.ChangesTokenRequest(
                             HealthConnectSync.RECORD_TYPES, emptySet()))
-                    Quad(HealthConnectSync.readAll(client), JSONArray(), freshToken, false)
+                    Quad(HealthConnectSync.readAll(client), JSONArray(), freshToken, false, true)
                 } else {
                     val changes = HealthConnectSync.readChanges(client, storedToken)
-                    Quad(changes.records, changes.deletedIds, changes.nextToken, true)
+                    // Older builds may have persisted a token before backfilling. Repair
+                    // that state once; after a successful upload, subsequent runs use
+                    // only the changes API and avoid repeatedly uploading the full window.
+                    val needsBackfill = !prefs.getBoolean("backfill_completed", false)
+                    val records = if (needsBackfill) {
+                        val merged = JSONArray()
+                        val backfill = HealthConnectSync.readAll(client)
+                        for (i in 0 until backfill.length()) merged.put(backfill.get(i))
+                        for (i in 0 until changes.records.length()) merged.put(changes.records.get(i))
+                        merged
+                    } else {
+                        changes.records
+                    }
+                    Quad(records, changes.deletedIds, changes.nextToken, true, needsBackfill)
                 }
             } catch (e: Exception) {
                 // Stale/rejected token (e.g. Health Connect was cleared): full window
                 // re-read is idempotent, then a fresh token is minted for next time.
                 val fresh = HealthConnectSync.readChanges(client, null)
-                Quad(HealthConnectSync.readAll(client), JSONArray(), fresh.nextToken, false)
+                Quad(HealthConnectSync.readAll(client), JSONArray(), fresh.nextToken, false, true)
             }
             var sent = 0
             var first = true
@@ -84,11 +97,19 @@ object SyncEngine {
                 post(accessToken(), JSONArray(), deleted)
             }
             prefs.edit().putString("changes_token", nextToken).apply()
+            if (includesBackfill) prefs.edit().putBoolean("backfill_completed", true).apply()
             Outcome.Synced(sent, deleted.length(), viaChanges)
         } catch (e: Exception) {
             Outcome.Failed(e.message ?: e.javaClass.simpleName)
         }
     }
 
-    private data class Quad(val a: JSONArray, val b: JSONArray, val c: String, val d: Boolean)
+    private data class Quad(
+        val a: JSONArray,
+        val b: JSONArray,
+        val c: String,
+        val d: Boolean,
+        val e: Boolean,
+    )
 }
+
