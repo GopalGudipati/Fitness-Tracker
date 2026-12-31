@@ -12,6 +12,18 @@ export type Exercise = {
   is_compound: boolean;
   /** Optional demo media URL (video file or GIF) when the catalog carries one. */
   video_url?: string | null;
+    catalog_source?: string;
+    slug?: string | null;
+    aliases?: string[];
+    primary_muscles?: string[];
+    movement_patterns?: string[];
+    equipment_items?: string[];
+    duration_seconds?: number | null;
+    met?: number | null;
+    force_type?: string | null;
+    is_unilateral?: boolean;
+    source_attribution?: string | null;
+    source_url?: string | null;
 };
 
 export type WorkoutSession = {
@@ -197,5 +209,6 @@ export const HABIT_PRESETS = [
   { name: "Meditation", icon: "sparkles", color: "#2dd4bf" },
   { name: "Log meals", icon: "utensils", color: "#f87171" },
 ] as const;
+
 
 
