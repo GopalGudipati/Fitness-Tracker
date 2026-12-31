@@ -184,13 +184,13 @@ The full variable reference and provider setup notes are in [`.env.example`](.en
 | Pro billing | Stripe secret, price, and webhook configuration |
 | Durable scan/avatar storage | S3-compatible storage settings; local disk is the default |
 
-Unconfigured integrations are not active just because their UI or code exists. Check the deployment's integration status before advertising those capabilities as available.
+Unconfigured integrations are not active just because their UI or code exists. Check the deployment’s integration status before advertising those capabilities as available.
 
 ---
 
 ## Product and data safeguards
 
-- The server derives ownership from the authenticated user. Clients cannot choose another account's `user_id` for owned resources.
+- The server derives ownership from the authenticated user. Clients cannot choose another account’s `user_id` for owned resources.
 - The AI Coach receives bounded, owner-scoped context. Responses are checked before display, and target changes require user confirmation.
 - Nutrition and health fields preserve unknown values instead of presenting missing data as a measured zero.
 - Health source values are resolved per field so an incomplete source does not erase another valid measurement.
@@ -244,5 +244,4 @@ For deployment steps, see [Vercel and Render deployment](docs/DEPLOYMENT_VERCEL_
 
 ## License
 
-See the repository's license file, if present, for the applicable terms.
-
+See the repository’s license file, if present, for the applicable terms.
