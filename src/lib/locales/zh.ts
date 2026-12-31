@@ -968,4 +968,11 @@ export const zh: Dictionary = {
   "health.syncFailAuth": "上次同步未能完成：提供商拒绝了此连接的授权，因此未导入任何内容。",
   "health.syncFailTimeout": "上次同步未能完成：提供商未及时响应，因此未导入任何内容。",
   "health.syncFailMalformed": "上次同步未能完成：提供商发送了 AI FitTrack 无法读取的数据，因此这些记录被跳过。",
+  "library.filterDifficulty": "按难度筛选",
+  "library.allDifficulties": "所有级别",
+  "library.unilateral": "一次练习一侧",
+  "library.movement": "动作模式",
+  "library.met": "MET 估算：{value}",
+  "library.primaryMuscles": "主要肌群",
+  "library.sourceCredit": "练习数据 © MoveKit (movekit.com)，采用 CC BY 4.0 许可。文本和元数据已针对 FitTrack 规范化；未包含预览媒体。",
 };

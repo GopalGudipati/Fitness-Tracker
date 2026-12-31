@@ -968,4 +968,11 @@ export const ko: Dictionary = {
   "health.syncFailAuth": "마지막 동기화를 완료하지 못했습니다: 공급자가 이 연결의 권한을 거부해 아무것도 가져오지 못했습니다.",
   "health.syncFailTimeout": "마지막 동기화를 완료하지 못했습니다: 공급자가 제때 응답하지 않아 아무것도 가져오지 못했습니다.",
   "health.syncFailMalformed": "마지막 동기화를 완료하지 못했습니다: 공급자가 AI FitTrack이 읽을 수 없는 데이터를 보내 해당 레코드가 건너뛰어졌습니다.",
+  "library.filterDifficulty": "난이도별 필터",
+  "library.allDifficulties": "모든 단계",
+  "library.unilateral": "한쪽씩",
+  "library.movement": "동작 패턴",
+  "library.met": "MET 추정치: {value}",
+  "library.primaryMuscles": "주요 근육",
+  "library.sourceCredit": "운동 데이터 © MoveKit (movekit.com), CC BY 4.0 라이선스. 텍스트와 메타데이터는 FitTrack에 맞게 정규화했으며 미리보기 미디어는 포함하지 않았습니다.",
 };

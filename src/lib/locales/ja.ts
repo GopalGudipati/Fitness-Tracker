@@ -968,4 +968,11 @@ export const ja: Dictionary = {
   "health.syncFailAuth": "最後の同期を完了できませんでした: プロバイダーがこの接続の認可を拒否したため、何もインポートされませんでした。",
   "health.syncFailTimeout": "最後の同期を完了できませんでした: プロバイダーが間に合いませんでした。そのため何もインポートされませんでした。",
   "health.syncFailMalformed": "最後の同期を完了できませんでした: プロバイダーがAI FitTrackで読み取れないデータを送信したため、それらのレコードはスキップされました。",
+  "library.filterDifficulty": "難易度で絞り込む",
+  "library.allDifficulties": "すべてのレベル",
+  "library.unilateral": "片側ずつ",
+  "library.movement": "動作パターン",
+  "library.met": "MET 推定値: {value}",
+  "library.primaryMuscles": "主な筋肉",
+  "library.sourceCredit": "エクササイズデータ © MoveKit (movekit.com)、CC BY 4.0 ライセンス。テキストとメタデータは FitTrack 用に正規化されています。プレビュー用メディアは含まれません。",
 };

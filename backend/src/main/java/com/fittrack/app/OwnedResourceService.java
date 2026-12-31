@@ -143,7 +143,8 @@ public class OwnedResourceService {
      * detail endpoints cannot drift apart from the app-data read.
      */
     private static final Map<String, List<String>> LIST_COLUMNS = Map.of(
-            "exercises", List.of("secondary_muscles"));
+            "exercises", List.of("secondary_muscles", "aliases", "primary_muscles",
+                    "movement_patterns", "equipment_items"));
 
     /**
      * The goal statuses the product actually uses.
@@ -293,7 +294,11 @@ public class OwnedResourceService {
         if (columns == null) return row;
         Map<String, Object> copy = new LinkedHashMap<>(row);
         for (String column : columns) {
-            if (copy.containsKey(column)) copy.put(column, AppDataService.splitCsv(copy.get(column)));
+            if (copy.containsKey(column)) {
+                copy.put(column, "secondary_muscles".equals(column)
+                        ? AppDataService.splitCsv(copy.get(column))
+                        : AppDataService.splitLines(copy.get(column)));
+            }
         }
         return copy;
     }

@@ -968,4 +968,11 @@ export const pt: Dictionary = {
   "health.syncFailAuth": "A última sincronização não pôde ser concluída: o provedor rejeitou a autorização desta conexão, então nada foi importado.",
   "health.syncFailTimeout": "A última sincronização não pôde ser concluída: o provedor não respondeu a tempo, então nada foi importado.",
   "health.syncFailMalformed": "A última sincronização não pôde ser concluída: o provedor enviou dados que o AI FitTrack não conseguiu ler, então esses registros foram ignorados.",
+  "library.filterDifficulty": "Filtrar por dificuldade",
+  "library.allDifficulties": "Todos os níveis",
+  "library.unilateral": "Um lado de cada vez",
+  "library.movement": "Padrões de movimento",
+  "library.met": "Estimativa de MET: {value}",
+  "library.primaryMuscles": "Músculos principais",
+  "library.sourceCredit": "Dados de exercícios © MoveKit (movekit.com), licenciados sob CC BY 4.0. O texto e os metadados foram normalizados para o FitTrack; a mídia de prévia não está incluída.",
 };

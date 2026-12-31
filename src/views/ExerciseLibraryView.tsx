@@ -56,6 +56,7 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("All");
   const [equipment, setEquipment] = useState("All");
+  const [difficulty, setDifficulty] = useState("All");
   const [selected, setSelected] = useState<Exercise | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playRate, setPlayRate] = useState(1);
@@ -109,25 +110,34 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
     if (videoRef.current) videoRef.current.playbackRate = playRate;
   }, [playRate, selected]);
 
-  const equipmentOptions = useMemo(
-    () => Array.from(new Set(exercises.map((e) => e.equipment))).sort(),
-    [exercises]
-  );
+  const equipmentOptions = useMemo(() => {
+    const values = exercises.flatMap((e) => e.equipment_items?.length
+      ? e.equipment_items
+      : e.equipment.split(",").map((item) => item.trim()).filter(Boolean));
+    return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+  }, [exercises]);
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return exercises.filter((e) => {
       if (group !== "All" && e.muscle_group !== group) return false;
-      if (equipment !== "All" && e.equipment !== equipment) return false;
+      const itemEquipment = e.equipment_items?.length
+        ? e.equipment_items
+        : e.equipment.split(",").map((item) => item.trim()).filter(Boolean);
+      if (equipment !== "All" && !itemEquipment.includes(equipment)) return false;
+      if (difficulty !== "All" && e.difficulty !== difficulty) return false;
       if (!needle) return true;
       return (
         e.name.toLowerCase().includes(needle) ||
+        (e.aliases ?? []).some((alias) => alias.toLowerCase().includes(needle)) ||
         e.muscle_group.toLowerCase().includes(needle) ||
         e.equipment.toLowerCase().includes(needle) ||
-        e.secondary_muscles.some((m) => m.toLowerCase().includes(needle))
+        e.secondary_muscles.some((m) => m.toLowerCase().includes(needle)) ||
+        (e.primary_muscles ?? []).some((m) => m.toLowerCase().includes(needle)) ||
+        (e.movement_patterns ?? []).some((m) => m.toLowerCase().includes(needle))
       );
     });
-  }, [exercises, search, group, equipment]);
+  }, [exercises, search, group, equipment, difficulty]);
 
   const grouped = useMemo(() => {
     const map = new Map<string, Exercise[]>();
@@ -162,6 +172,10 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
         <select className="form-select" style={{ width: "auto" }} value={equipment} onChange={(e) => setEquipment(e.target.value)} aria-label={t("library.filterEquipment")}>
           <option value="All">{t("library.allEquipment")}</option>
           {equipmentOptions.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        <select className="form-select" style={{ width: "auto" }} value={difficulty} onChange={(e) => setDifficulty(e.target.value)} aria-label={t("library.filterDifficulty")}>
+          <option value="All">{t("library.allDifficulties")}</option>
+          {["Beginner", "Intermediate", "Advanced"].map((level) => <option key={level} value={level}>{difficultyLabel(level)}</option>)}
         </select>
       </div>
 
@@ -214,6 +228,12 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
         ))
       )}
 
+      {exercises.some((exercise) => exercise.catalog_source === "movekit") && (
+        <p style={{ fontSize: 11, color: "var(--text-faint)", margin: "8px 2px 0", lineHeight: 1.5 }}>
+          {t("library.sourceCredit")} <a href="https://github.com/hasaneyldrm/exercises-dataset/tree/c461d622fa3788ce51f6ace7cfb3131d110ecdc7/data" target="_blank" rel="noreferrer">Dataset source</a>
+        </p>
+      )}
+
       {selected && (
         <Modal title={selected.name} onClose={() => setSelected(null)}>
           <div className="flex-col" style={{ gap: 16 }}>
@@ -222,7 +242,27 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
               <span>{selected.equipment}</span>
               <span style={{ color: difficultyTone[selected.difficulty] ?? "var(--text-muted)", fontWeight: 600 }}>{difficultyLabel(selected.difficulty)}</span>
               {selected.is_compound && <span className="badge badge-done">{t("library.compound")}</span>}
+              {selected.is_unilateral && <span className="badge badge-pending">{t("library.unilateral")}</span>}
+              {selected.met != null && <span>{t("library.met", { value: selected.met })}</span>}
             </div>
+
+            {(selected.movement_patterns?.length ?? 0) > 0 && (
+              <div>
+                <div className="stat-label" style={{ marginBottom: 6 }}>{t("library.movement")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {selected.movement_patterns!.map((pattern) => <span key={pattern} className="badge badge-pending">{pattern}</span>)}
+                </div>
+              </div>
+            )}
+
+            {(selected.primary_muscles?.length ?? 0) > 0 && (
+              <div>
+                <div className="stat-label" style={{ marginBottom: 6 }}>{t("library.primaryMuscles")}</div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {selected.primary_muscles!.map((muscle) => <span key={muscle} className="badge badge-moderate">{muscle}</span>)}
+                </div>
+              </div>
+            )}
 
             {selected.video_url && (
               <div>
@@ -314,9 +354,14 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
 
             <div>
               <div className="stat-label" style={{ marginBottom: 6 }}>{t("library.howTo")}</div>
-              <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, margin: 0 }}>
-                {selected.instructions || t("library.noInstructions")}
-              </p>
+              {selected.instructions ? (() => {
+                const steps = selected.instructions.split(/\r?\n/).map((step) => step.trim()).filter(Boolean);
+                return steps.length > 1 ? (
+                  <ol style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, margin: 0, paddingLeft: 22 }}>
+                    {steps.map((step, index) => <li key={`${index}-${step}`} style={{ marginBottom: 6 }}>{step}</li>)}
+                  </ol>
+                ) : <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, margin: 0 }}>{steps[0] ?? t("library.noInstructions")}</p>;
+              })() : <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, margin: 0 }}>{t("library.noInstructions")}</p>}
             </div>
 
             {selected.secondary_muscles.length > 0 && (
@@ -333,6 +378,12 @@ export function ExerciseLibraryView({ exercises, sessions, records, onLogExercis
                 <Info size={15} color="var(--text-faint)" style={{ marginTop: 2, flexShrink: 0 }} />
                 <p style={{ fontSize: 13, color: "var(--text-muted)", margin: 0, lineHeight: 1.55 }}>{selected.description}</p>
               </div>
+            )}
+
+            {selected.catalog_source === "movekit" && selected.source_url && (
+              <p style={{ fontSize: 11, color: "var(--text-faint)", margin: 0, lineHeight: 1.5 }}>
+                {t("library.sourceCredit")} <a href={selected.source_url} target="_blank" rel="noreferrer">MoveKit exercise details</a>
+              </p>
             )}
 
             {onAddToTemplate && templates && templates.length > 0 && (

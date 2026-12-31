@@ -171,6 +171,10 @@ public class AppDataService {
         for (Map<String,Object> row : exercises) {
             Map<String,Object> copy = new LinkedHashMap<>(row);
             copy.put("secondary_muscles", splitCsv(row.get("secondary_muscles")));
+            copy.put("aliases", splitLines(row.get("aliases")));
+            copy.put("primary_muscles", splitLines(row.get("primary_muscles")));
+            copy.put("movement_patterns", splitLines(row.get("movement_patterns")));
+            copy.put("equipment_items", splitLines(row.get("equipment_items")));
             normalized.add(copy);
         }
         return normalized;
@@ -186,6 +190,17 @@ public class AppDataService {
         if (value == null) return List.of();
         List<String> parts = new ArrayList<>();
         for (String part : String.valueOf(value).split(",")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) parts.add(trimmed);
+        }
+        return parts;
+    }
+
+    /** Splits catalog metadata stored with one value per line. */
+    static List<String> splitLines(Object value) {
+        if (value == null) return List.of();
+        List<String> parts = new ArrayList<>();
+        for (String part : String.valueOf(value).split("\\R")) {
             String trimmed = part.trim();
             if (!trimmed.isEmpty()) parts.add(trimmed);
         }
