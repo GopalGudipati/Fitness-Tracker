@@ -78,6 +78,30 @@ vi.mock("../src/lib/push/pushSubscription", () => ({
   })),
 }));
 
+// Keep unrelated profile integrations from racing React teardown in this routing test.
+vi.mock("../src/lib/api/notificationPreferencesApi", () => ({
+  getNotificationPreferences: vi.fn(async () => ({
+    pushEnabled: true,
+    reminderNotificationsEnabled: true,
+    quietHoursEnabled: false,
+    quietHoursStart: "22:00",
+    quietHoursEnd: "07:00",
+    timezone: "UTC",
+  })),
+  getWeeklyDigest: vi.fn(async () => ({ enabled: false })),
+  saveNotificationPreferences: vi.fn(async (preferences) => preferences),
+  setWeeklyDigest: vi.fn(async (enabled) => ({ enabled })),
+}));
+
+vi.mock("../src/lib/api/healthIntegrationsApi", () => ({
+  getHealthIntegrations: vi.fn(async () => ({ integrations: [] })),
+  connectionStateLabel: vi.fn(() => ({ label: "Not connected", tone: "#94a3b8" })),
+  connectHealthProvider: vi.fn(),
+  disconnectFitbit: vi.fn(),
+  startFitbitConnect: vi.fn(),
+  syncFitbit: vi.fn(),
+}));
+
 import App from "../src/App";
 
 // Profile/settings/detail/reminders are React.lazy chunks in App: warm their module
