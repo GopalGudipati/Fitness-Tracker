@@ -15,6 +15,7 @@ The web app is available as a PWA. Android builds can be sideloaded. iOS and wat
 ### Workouts and activity
 
 - Create workout templates and plans, then log sessions, exercises, sets, reps, and weight.
+- Browse the expanded exercise catalog by muscle group, equipment, and difficulty; search aliases and movement patterns; read step-by-step instructions and available exercise metadata.
 - Review exercise history, recent performance, personal records, training volume, and muscle balance.
 - Follow multi-week guided programs. Free accounts can have one active program; Pro removes that limit.
 - Record outdoor runs, walks, rides, and hikes with GPS. The server calculates distance from submitted track points.
@@ -226,6 +227,7 @@ For deployment steps, see [Vercel and Render deployment](docs/DEPLOYMENT_VERCEL_
 - [Food scanner](docs/food-scanner.md)
 - [Food catalog](docs/food-catalog.md)
 - [Guided programs](docs/guided-programs.md)
+- [Exercise catalog attribution and license](docs/exercise-catalog-attribution.md)
 - [Health integrations](docs/health-integrations.md)
 - [Account and integrations setup](docs/account-and-integrations.md)
 - [Store release checklist](docs/store-release.md)
