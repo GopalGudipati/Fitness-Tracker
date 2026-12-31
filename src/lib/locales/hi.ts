@@ -968,4 +968,11 @@ export const hi: Dictionary = {
   "health.syncFailAuth": "अंतिम सिंक पूरा नहीं हो सका: प्रदाता ने इस कनेक्शन के प्राधिकरण को अस्वीकार किया, इसलिए कुछ आयात नहीं हुआ।",
   "health.syncFailTimeout": "अंतिम सिंक पूरा नहीं हो सका: प्रदाता ने समय पर जवाब नहीं दिया, इसलिए कुछ आयात नहीं हुआ।",
   "health.syncFailMalformed": "अंतिम सिंक पूरा नहीं हो सका: प्रदाता ने ऐसा डेटा भेजा जिसे AI FitTrack पढ़ नहीं सका, इसलिए वे रिकॉर्ड छोड़े गए।",
+  "library.filterDifficulty": "कठिनाई के अनुसार फ़िल्टर करें",
+  "library.allDifficulties": "सभी स्तर",
+  "library.unilateral": "एक बार में एक तरफ़",
+  "library.movement": "मूवमेंट पैटर्न",
+  "library.met": "MET अनुमान: {value}",
+  "library.primaryMuscles": "मुख्य मांसपेशियाँ",
+  "library.sourceCredit": "व्यायाम डेटा © MoveKit (movekit.com), CC BY 4.0 लाइसेंस के तहत। FitTrack के लिए टेक्स्ट और मेटाडेटा सामान्यीकृत किए गए हैं; पूर्वावलोकन मीडिया शामिल नहीं है।",
 };
