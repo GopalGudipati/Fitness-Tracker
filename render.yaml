@@ -40,15 +40,12 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      # Render free services cannot reach common SMTP ports. Configure Brevo HTTPS.
       - key: MAIL_ENABLED
-        value: "false"
-      - key: MAIL_HOST
         sync: false
-      - key: MAIL_PORT
-        value: "587"
-      - key: MAIL_USERNAME
-        sync: false
-      - key: MAIL_PASSWORD
+      - key: MAIL_PROVIDER
+        value: "brevo"
+      - key: MAIL_BREVO_API_KEY
         sync: false
       - key: MAIL_FROM
         sync: false

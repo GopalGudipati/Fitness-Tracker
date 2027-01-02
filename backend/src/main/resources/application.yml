@@ -50,6 +50,8 @@ spring:
 app:
   mail:
     enabled: ${MAIL_ENABLED:false}
+    provider: ${MAIL_PROVIDER:smtp}
+    brevo-api-key: ${MAIL_BREVO_API_KEY:}
     from: ${MAIL_FROM:no-reply@fittrack.local}
     log-links: ${MAIL_LOG_LINKS:false}
   frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}

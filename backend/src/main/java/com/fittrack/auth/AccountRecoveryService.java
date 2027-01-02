@@ -62,7 +62,7 @@ public class AccountRecoveryService {
 
     /** Spends a reset token, sets the new password, and revokes every existing session. */
     @Transactional
-    public void resetPassword(String rawToken, String newPassword) {
+    public UUID resetPassword(String rawToken, String newPassword) {
         if (newPassword == null || newPassword.length() < 8) {
             throw new IllegalArgumentException("Password must be at least 8 characters");
         }
@@ -74,6 +74,7 @@ public class AccountRecoveryService {
         // A reset is also a "kick every session out" signal: anyone holding an old refresh
         // token (possibly the attacker who prompted the reset) loses access immediately.
         jdbc.update("update refresh_tokens set revoked=true where user_id=CAST(? AS uuid)", userId.toString());
+        return userId;
     }
 
     /** Sends a fresh verification link unless the address is already verified. */
@@ -101,13 +102,35 @@ public class AccountRecoveryService {
         users.save(user);
     }
 
+    /** Invoked only after a new session is issued, including any required second factor. */
+    public void notifyLogin(UUID userId) {
+        notifyAccount(userId, "New sign-in to your AI FitTrack account",
+                "Your AI FitTrack account was signed in to successfully.\n\n"
+                        + "If this was not you, reset your password and review your active sessions in Profile > Security.");
+    }
+
+    /** Invoked after the password transaction commits. */
+    public void notifyPasswordChanged(UUID userId) {
+        notifyAccount(userId, "Your AI FitTrack password was changed",
+                "Your AI FitTrack account password has been changed.\n\n"
+                        + "If you did not make this change, reset your password and review your active sessions.");
+    }
+
+    private void notifyAccount(UUID userId, String subject, String body) {
+        try {
+            users.findById(userId).ifPresent(user -> sendSafely(user.getEmail(), subject, body));
+        } catch (RuntimeException e) {
+            log.warn("Account security notification could not be prepared ({})", e.getClass().getSimpleName());
+        }
+    }
+
     private void sendSafely(String to, String subject, String body) {
         try {
             mailer.send(to, subject, body);
         } catch (Exception e) {
             // Never fail the account operation because mail is down; the token remains valid
-            // and the user can request another. The exception text carries no token material.
-            log.warn("Auth mail to {} could not be sent: {}", to, e);
+            // and the user can request another. Never log provider bodies or token links.
+            log.warn("Auth mail could not be sent: subject={} error={}", subject, e.getClass().getSimpleName());
         }
     }
 

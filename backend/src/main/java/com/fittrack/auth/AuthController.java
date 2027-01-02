@@ -52,13 +52,17 @@ public class AuthController {
             String tempToken = actionTokens.create(user.getId(), TotpService.LOGIN_PURPOSE, Duration.ofMinutes(5));
             return Map.of("requiresTotp", true, "tempToken", tempToken);
         }
-        return service.issueTokens(user, userAgent);
+        Tokens tokens = service.issueTokens(user, userAgent);
+        recovery.notifyLogin((UUID) tokens.user().get("id"));
+        return tokens;
     }
 
     @PostMapping("/login/totp")
     public Tokens loginTotp(@RequestBody Map<String, String> r,
                             @RequestHeader(value = "User-Agent", required = false) String userAgent) {
-        return totp.completeLogin(r.get("tempToken"), r.get("code"), userAgent);
+        Tokens tokens = totp.completeLogin(r.get("tempToken"), r.get("code"), userAgent);
+        recovery.notifyLogin((UUID) tokens.user().get("id"));
+        return tokens;
     }
 
     @PostMapping("/refresh")
@@ -72,8 +76,9 @@ public class AuthController {
     public Map<String, Object> changePassword(@AuthenticationPrincipal String id,
                                                 @RequestBody Map<String, String> r,
                                                 @RequestHeader(value = "Authorization", required = false) String authorization) {
-        service.changePassword(AuthService.parsePrincipal(id), r.get("currentPassword"),
-                r.get("newPassword"), authorization);
+        UUID userId = AuthService.parsePrincipal(id);
+        service.changePassword(userId, r.get("currentPassword"), r.get("newPassword"), authorization);
+        recovery.notifyPasswordChanged(userId);
         return Map.of("changed", true);
     }
 
@@ -115,7 +120,8 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public Map<String, Object> resetPassword(@RequestBody Map<String, String> r) {
-        recovery.resetPassword(r.get("token"), r.get("password"));
+        UUID userId = recovery.resetPassword(r.get("token"), r.get("password"));
+        recovery.notifyPasswordChanged(userId);
         return Map.of("reset", true);
     }
 
@@ -149,6 +155,8 @@ public class AuthController {
 
     @PostMapping("/oauth/google")
     public Tokens googleLogin(@RequestBody Map<String, String> r) {
-        return google.login(r.get("code"), r.get("redirectUri"));
+        Tokens tokens = google.login(r.get("code"), r.get("redirectUri"));
+        recovery.notifyLogin((UUID) tokens.user().get("id"));
+        return tokens;
     }
 }
