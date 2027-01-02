@@ -3,6 +3,7 @@ package com.fittrack.auth;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 /** SMTP-backed mailer, active only when {@code MAIL_ENABLED=true}. */
 @Service
 @ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
+@ConditionalOnExpression("'${app.mail.provider:smtp}' == 'smtp'")
 public class SmtpAuthMailer implements AuthMailer {
 
     private final JavaMailSender sender;
